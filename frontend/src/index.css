@@ -1,0 +1,127 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap');
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: #1c2023;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: #1c2023;
+}
+
+button,
+a,
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a {
+  cursor: pointer;
+}
+
+.font-display {
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+.font-body {
+  font-family: 'Inter', sans-serif;
+}
+
+.font-mono {
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+.dot-grid-bg {
+  background-image: radial-gradient(rgba(247, 242, 231, 0.075) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.hero-tech-grid {
+  background-image:
+    linear-gradient(rgba(247, 242, 231, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(247, 242, 231, 0.025) 1px, transparent 1px),
+    radial-gradient(rgba(26, 156, 116, 0.16) 1px, transparent 1px);
+  background-size: 48px 48px, 48px 48px, 24px 24px;
+  animation: grid-shimmer 12s linear infinite;
+}
+
+.hero-scan-line {
+  animation: scan-pulse 5s ease-in-out infinite;
+}
+
+.typewriter-cursor {
+  animation: cursor-blink 0.85s steps(1, end) infinite;
+}
+
+@keyframes grid-shimmer {
+  from { background-position: 0 0, 0 0, 0 0; }
+  to { background-position: 48px 48px, 48px 48px, 24px 24px; }
+}
+
+@keyframes scan-pulse {
+  0%, 100% { opacity: 0.16; transform: translateX(-15%); }
+  50% { opacity: 0.52; transform: translateX(115%); }
+}
+
+@keyframes cursor-blink {
+  0%, 48% { opacity: 1; }
+  49%, 100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-tech-grid,
+  .hero-scan-line,
+  .typewriter-cursor {
+    animation: none;
+  }
+}
+
+.hairline-border {
+  border-color: rgba(247, 242, 231, 0.11);
+}
+
+.hairline-border-hover:hover {
+  border-color: rgba(247, 242, 231, 0.26);
+}
+
+.duotone-cobalt {
+  background: linear-gradient(135deg, #1c2023 0%, #2451c4 100%);
+}
+
+.tonal-charcoal {
+  background: linear-gradient(180deg, #1c2023 0%, #262b2f 100%);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media print {
+  header,
+  aside,
+  footer,
+  [role='dialog'] {
+    display: none !important;
+  }
+
+  main {
+    padding-left: 0 !important;
+  }
+}
