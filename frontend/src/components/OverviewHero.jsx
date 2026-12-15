@@ -81,10 +81,9 @@ export function OverviewHero() {
           </p>
 
           <p className="text-[16px] sm:text-[17px] leading-[1.65] text-[#A3A8AC] max-w-[64ch]">
-            Zeez is the engineering and graphic design practice of a builder working across
-            web systems, embedded hardware exploration, and minimalist visual identity. This
-            site is organized as a linear spec-sheet for recruiters and collaborators—no
-            filler, just shipped work, active experiments, and honest field notes.
+            I'm a software developer and multidisciplinary builder exploring the intersection of software engineering, embedded systems, and visual design. I build practical digital solutions, experiment with emerging technologies, and approach every project with a balance of technical thinking and creative problem-solving.
+
+            This portfolio is a collection of things I've built, things I'm exploring, and lessons learned along the way. A record of ideas turned into working solutions.
           </p>
         </div>
 
