@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { INITIAL_BUILDS, INITIAL_GRAPHICS, INITIAL_WRITING } from '../data/portfolioData';
+import { INITIAL_BUILDS, INITIAL_DOCUMENTS, INITIAL_GRAPHICS, INITIAL_WRITING } from '../data/portfolioData';
 import { api, clearAdminToken, getAdminToken } from '../services/api';
 import { parseGitHubRepository } from '../utils/portfolio';
 
@@ -130,6 +130,7 @@ export function usePortfolio() {
   const [builds, setBuilds] = useState(INITIAL_BUILDS.map(normalizeBuild));
   const [graphics, setGraphics] = useState(INITIAL_GRAPHICS.map(normalizeGraphic));
   const [writing, setWriting] = useState(INITIAL_WRITING);
+  const [documents, setDocuments] = useState(INITIAL_DOCUMENTS);
   const [isLoading, setIsLoading] = useState(true);
   const [apiError, setApiError] = useState('');
   const [activeCaseStudy, setActiveCaseStudy] = useState(null);
@@ -165,9 +166,16 @@ export function usePortfolio() {
     setIsLoading(true);
     try {
       const data = await api.getPortfolio();
+      let documentData = INITIAL_DOCUMENTS;
+      try {
+        documentData = await api.getDocuments();
+      } catch {
+        documentData = INITIAL_DOCUMENTS;
+      }
       setBuilds((data.builds || []).map(normalizeBuild));
       setGraphics((data.graphics || []).map(normalizeGraphic));
       setWriting(data.writing || []);
+      setDocuments(documentData.length > 0 ? documentData : INITIAL_DOCUMENTS);
       setApiError('');
       setIsLoading(false);
       return true;
@@ -184,9 +192,16 @@ export function usePortfolio() {
       try {
         const data = await api.getPortfolio();
         if (!active) return;
+        let documentData = INITIAL_DOCUMENTS;
+        try {
+          documentData = await api.getDocuments();
+        } catch {
+          documentData = INITIAL_DOCUMENTS;
+        }
         setBuilds((data.builds || []).map(normalizeBuild));
         setGraphics((data.graphics || []).map(normalizeGraphic));
         setWriting(data.writing || []);
+        setDocuments(documentData.length > 0 ? documentData : INITIAL_DOCUMENTS);
         setApiError('');
       } catch (error) {
         if (active) setApiError(getErrorMessage(error));
@@ -504,6 +519,21 @@ export function usePortfolio() {
     }
   };
 
+  const uploadDocument = async ({ kind, title, file }) => {
+    setApiError('');
+    try {
+      const document = await api.uploadDocument({ kind, title, file });
+      setDocuments((previous) => [
+        ...previous.filter((item) => item.kind !== kind),
+        document,
+      ]);
+      return document;
+    } catch (error) {
+      setApiError(getErrorMessage(error));
+      throw error;
+    }
+  };
+
   const loadInquiries = useCallback(async () => {
     setInquiriesLoading(true);
     setApiError('');
@@ -539,6 +569,7 @@ export function usePortfolio() {
     builds,
     graphics,
     writing,
+    documents,
     featuredBuild,
     secondaryBuilds,
     isLoading,
@@ -589,6 +620,7 @@ export function usePortfolio() {
     saveWriting,
     deleteWriting,
     uploadImage,
+    uploadDocument,
     adminAuthenticated,
     authLoading,
     authError,

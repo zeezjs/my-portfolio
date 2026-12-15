@@ -200,11 +200,12 @@ function CategorySection({ category, builds, openDetails }) {
               IN PROGRESS
             </p>
             <h4 className="font-display font-semibold text-lg text-[#F7F2E7]">
-              Embedded builds are being assembled.
+              {isEmbedded ? 'Embedded builds are being assembled.' : 'Web builds are being assembled.'}
             </h4>
             <p className="mt-2 text-[14px] text-[#A3A8AC] max-w-[56ch]">
-              Firmware, hardware interfaces, and telemetry projects will appear here as they
-              move from the bench into documented releases.
+              {isEmbedded
+                ? 'Firmware, hardware interfaces, and telemetry projects will appear here as they move from the bench into documented releases.'
+                : 'Web applications, technical tools, and browser-based systems will appear here as they are documented and released.'}
             </p>
           </div>
           <span className="font-mono text-[9px] uppercase tracking-[0.1em] px-3 py-2 border hairline-border text-[#A3A8AC]">

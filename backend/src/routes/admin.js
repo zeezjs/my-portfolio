@@ -49,6 +49,11 @@ function assertRecord(record, label) {
     error.status = 400;
     throw error;
   }
+  if (label === 'Document' && !['cv', 'graphics'].includes(record.kind)) {
+    const error = new Error('Document kind must be cv or graphics.');
+    error.status = 400;
+    throw error;
+  }
 }
 
 async function createItem(table, request, response, mapper, label) {
@@ -136,6 +141,63 @@ router.delete('/graphics/:id', (request, response) => deleteItem('graphics', req
 router.post('/writing', (request, response) => createItem('writing', request, response, writingToRow, 'Writing'));
 router.patch('/writing/:id', (request, response) => patchItem('writing', request, response, writingToRow, 'Writing'));
 router.delete('/writing/:id', (request, response) => deleteItem('writing', request, response));
+
+router.post('/documents/upload-url', async (request, response) => {
+  const { kind, fileName, fileType } = request.body || {};
+  if (!['cv', 'graphics'].includes(kind) || typeof fileName !== 'string' || !fileName.trim()) {
+    return response.status(400).json({ error: 'A valid document kind and filename are required.' });
+  }
+  if (fileType !== 'application/pdf') {
+    return response.status(415).json({ error: 'Only PDF documents are supported.' });
+  }
+
+  try {
+    const client = requireSupabase();
+    const bucket = process.env.SUPABASE_STORAGE_BUCKET || 'portfolio-media';
+    const safeName = fileName.trim().replace(/[^a-zA-Z0-9._-]/g, '-').toLowerCase();
+    const path = `documents/${kind}/${crypto.randomUUID()}-${safeName}`;
+    const { data, error } = await client.storage.from(bucket).createSignedUploadUrl(path);
+    if (error) throw error;
+    const { data: publicData } = client.storage.from(bucket).getPublicUrl(path);
+    response.status(201).json({ ...data, path, bucket, publicUrl: publicData.publicUrl });
+  } catch (error) {
+    apiError(error, response);
+  }
+});
+
+router.put('/documents', async (request, response) => {
+  const { kind, title, fileName, url, storagePath } = request.body || {};
+  if (
+    !['cv', 'graphics'].includes(kind)
+    || typeof title !== 'string' || !title.trim()
+    || typeof fileName !== 'string' || !fileName.trim()
+    || typeof url !== 'string' || !url.trim()
+    || typeof storagePath !== 'string' || !storagePath.trim()
+  ) {
+    return response.status(400).json({ error: 'Document metadata is incomplete.' });
+  }
+
+  try {
+    const client = requireSupabase();
+    const record = {
+      id: kind,
+      kind,
+      title: title.trim(),
+      file_name: fileName.trim(),
+      url: url.trim(),
+      storage_path: storagePath.trim(),
+    };
+    const { data, error } = await client
+      .from('documents')
+      .upsert(record)
+      .select('*')
+      .single();
+    if (error) throw error;
+    response.status(200).json(toDocument(data));
+  } catch (error) {
+    apiError(error, response);
+  }
+});
 
 router.get('/inquiries', async (_request, response) => {
   try {

@@ -97,6 +97,17 @@ export function writingToRow(item, sortOrder = 0) {
   };
 }
 
+export function toDocument(row) {
+  return {
+    id: row.id,
+    kind: row.kind,
+    title: row.title,
+    fileName: row.file_name,
+    url: row.url,
+    storagePath: row.storage_path,
+  };
+}
+
 export function apiError(error, response) {
   console.error(error);
   const status = Number(error?.status) || 500;

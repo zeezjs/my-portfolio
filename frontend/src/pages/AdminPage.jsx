@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, Inbox, Layers, RefreshCw, Terminal } from 'lucide-react';
+import { BookOpen, FileText, Inbox, Layers, RefreshCw, Terminal } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { AdminBuildEditor } from '../components/admin/AdminBuildEditor';
 import { AdminGraphicsEditor } from '../components/admin/AdminGraphicsEditor';
 import { AdminWritingEditor } from '../components/admin/AdminWritingEditor';
+import { AdminDocumentsEditor } from '../components/admin/AdminDocumentsEditor';
 import { usePortfolioContext } from '../context/PortfolioContext';
 
 function AdminLogin() {
@@ -157,6 +158,7 @@ export function AdminPage() {
     builds,
     graphics,
     writing,
+    documents,
     cmsTab,
     setCmsTab,
     apiError,
@@ -193,6 +195,7 @@ export function AdminPage() {
     { id: 'builds', label: 'BUILDS', count: builds.length, icon: Terminal },
     { id: 'graphics', label: 'GRAPHICS', count: graphics.length, icon: Layers },
     { id: 'writing', label: 'SUBSTACK', count: writing.length, icon: BookOpen },
+    { id: 'documents', label: 'DOCUMENTS', count: documents.length, icon: FileText },
     { id: 'inquiries', label: 'INQUIRIES', icon: Inbox },
   ];
 
@@ -258,6 +261,7 @@ export function AdminPage() {
       {cmsTab === 'builds' && <AdminBuildEditor />}
       {cmsTab === 'graphics' && <AdminGraphicsEditor />}
       {cmsTab === 'writing' && <AdminWritingEditor />}
+      {cmsTab === 'documents' && <AdminDocumentsEditor />}
       {cmsTab === 'inquiries' && <InquiriesInbox />}
     </div>
   );

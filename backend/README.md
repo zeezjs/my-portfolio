@@ -38,6 +38,7 @@ Inquiries are persisted before attempting email delivery. SMTP failures are logg
 ## Production checklist
 
 - Apply the latest `db/schema.sql` in the same Supabase project used by the backend. In particular, existing projects need the `builds.category` migration; the API health check remains `503` until it exists.
+- Apply the `documents` table migration before using document uploads. The backend creates signed PDF upload URLs and stores public document metadata in Supabase.
 - Set backend environment variables in the hosting provider, including a production `CORS_ORIGIN` matching the frontend's exact HTTPS origin. The server refuses to start in production if `CORS_ORIGIN` is absent.
 - Set frontend `VITE_API_URL` to the deployed backend origin in the frontend host before building. It is embedded at build time; a change requires rebuilding/redeploying the frontend.
 - Keep the service-role key, JWT secret, SMTP password, and optional GitHub token in backend secrets only. Rotate any credentials that have been shared.

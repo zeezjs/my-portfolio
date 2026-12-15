@@ -65,14 +65,25 @@ CREATE TABLE IF NOT EXISTS public.inquiries (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
+CREATE TABLE IF NOT EXISTS public.documents (
+  id text PRIMARY KEY,
+  kind text NOT NULL CHECK (kind IN ('cv', 'graphics')),
+  title text NOT NULL,
+  file_name text NOT NULL,
+  url text NOT NULL,
+  storage_path text NOT NULL,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
 ALTER TABLE public.builds ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.graphics ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.writing ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.inquiries ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.documents ENABLE ROW LEVEL SECURITY;
 
 GRANT USAGE ON SCHEMA public TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE
-ON TABLE public.builds, public.graphics, public.writing, public.inquiries
+ON TABLE public.builds, public.graphics, public.writing, public.inquiries, public.documents
 TO service_role;
 
 CREATE OR REPLACE FUNCTION public.set_updated_at()
@@ -95,4 +106,8 @@ FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 DROP TRIGGER IF EXISTS writing_updated_at ON public.writing;
 CREATE TRIGGER writing_updated_at BEFORE UPDATE ON public.writing
+FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+DROP TRIGGER IF EXISTS documents_updated_at ON public.documents;
+CREATE TRIGGER documents_updated_at BEFORE UPDATE ON public.documents
 FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();

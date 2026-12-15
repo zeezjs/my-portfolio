@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight, Download, ExternalLink, X } from 'lucide-react';
 import { usePortfolioContext } from '../context/PortfolioContext';
 import { getBuildLinks } from '../utils/portfolio';
-import { StatusBadge, ZeezWordmark } from './Brand';
+import { StatusBadge } from './Brand';
 import { GraphicSlideArtwork } from './Artwork';
 
 function BuildDetailPreview({ build }) {
@@ -63,6 +63,7 @@ export function PortfolioOverlays() {
     stepSlide,
     pdfModal,
     setPdfModal,
+    documents,
   } = usePortfolioContext();
   return (
     <>
@@ -404,36 +405,19 @@ export function PortfolioOverlays() {
             </div>
 
             <div className="p-6 space-y-5">
-              {pdfModal === 'cv' ? (
-                <>
-                  <div className="p-5 bg-[#1C2023] border hairline-border space-y-3">
-                    <div className="flex items-center justify-between">
-                      <ZeezWordmark size="text-xl" />
-                      <span className="font-mono text-[10px] text-[#A3A8AC]">CV / 2026</span>
-                    </div>
-                    <p className="text-[14px] text-[#A3A8AC] leading-[1.6]">
-                      Software Engineer, Embedded Explorer &amp; Graphic Designer. Focused on
-                      high-craft web interfaces, hardware-adjacent tooling, and scientific
-                      minimalist brand systems.
-                    </p>
-                    <div className="pt-2 border-t hairline-border font-mono text-[10px] text-[#A3A8AC] space-y-1">
-                      <p>CORE: REACT · TYPESCRIPT · C++ / ESP32 · FIGMA · DESIGN SYSTEMS</p>
-                      <p>CONTACT: HELLO@ZEEZ.BUILD · LAGOS / REMOTE</p>
-                    </div>
-                  </div>
-                </>
+              {documents.find((document) => document.kind === pdfModal) ? (
+                <iframe
+                  title={documents.find((document) => document.kind === pdfModal).title}
+                  src={`${documents.find((document) => document.kind === pdfModal).url}#view=FitH`}
+                  className="w-full h-[60vh] bg-[#1C2023] border hairline-border"
+                />
               ) : (
-                <div className="p-5 bg-[#1C2023] border hairline-border space-y-3">
+                <div className="p-5 bg-[#1C2023] border hairline-border">
                   <p className="font-display font-semibold text-lg text-[#F7F2E7]">
-                    Zeez — Selected Graphic Design Portfolio (2024–2026)
+                    Document not published yet
                   </p>
-                  <p className="text-[14px] text-[#A3A8AC] leading-[1.6]">
-                    A curated 18-page PDF compilation covering visual identity guidelines,
-                    modular Swiss poster series, technical monograph spreads, and vector
-                    diagramming systems.
-                  </p>
-                  <p className="font-mono text-[10px] text-[#1A9C74]">
-                    FORMAT: A4 LANDSCAPE · 4.8 MB · HIGH-RES VECTOR PDF
+                  <p className="mt-2 text-[14px] text-[#A3A8AC]">
+                    Upload this PDF from the admin Documents tab.
                   </p>
                 </div>
               )}
@@ -446,14 +430,18 @@ export function PortfolioOverlays() {
                 >
                   Close
                 </button>
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] px-4 py-2 bg-[#E2A03F] text-[#1C2023] hover:bg-[#eab055] inline-flex items-center gap-2"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  Print / Save PDF
-                </button>
+                {documents.find((document) => document.kind === pdfModal) && (
+                  <a
+                    href={documents.find((document) => document.kind === pdfModal).url}
+                    target="_blank"
+                    rel="noreferrer"
+                    download
+                    className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] px-4 py-2 bg-[#E2A03F] text-[#1C2023] hover:bg-[#eab055] inline-flex items-center gap-2"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    Open / Download PDF
+                  </a>
+                )}
               </div>
             </div>
           </div>

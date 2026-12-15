@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { mailer } from '../config/mailer.js';
 import { requireSupabase } from '../config/supabase.js';
-import { apiError, toBuild, toGraphic, toWriting } from '../utils/portfolio.js';
+import { apiError, toBuild, toDocument, toGraphic, toWriting } from '../utils/portfolio.js';
 
 const router = Router();
 const inquiryLimiter = rateLimit({
@@ -16,7 +16,11 @@ const inquiryLimiter = rateLimit({
 router.get('/health', async (_request, response) => {
   try {
     const client = requireSupabase();
-    const { error } = await client.from('builds').select('id, category').limit(1);
+    const [buildsResult, documentsResult] = await Promise.all([
+      client.from('builds').select('id, category').limit(1),
+      client.from('documents').select('id').limit(1),
+    ]);
+    const error = buildsResult.error || documentsResult.error;
     if (error?.code === 'PGRST204' || error?.code === '42703') {
       return response.status(503).json({
         status: 'error',
@@ -49,6 +53,20 @@ router.get('/portfolio', async (_request, response) => {
       builds: buildsResult.data.map(toBuild),
       graphics: graphicsResult.data.map(toGraphic),
       writing: writingResult.data.map(toWriting),
+    });
+
+    router.get('/documents', async (_request, response) => {
+      try {
+        const client = requireSupabase();
+        const { data, error } = await client
+          .from('documents')
+          .select('*')
+          .order('kind');
+        if (error) throw error;
+        response.json(data.map(toDocument));
+      } catch (error) {
+        apiError(error, response);
+      }
     });
   } catch (error) {
     apiError(error, response);

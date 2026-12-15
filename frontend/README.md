@@ -28,6 +28,8 @@ The `/admin` page includes login/logout and CRUD management for builds, graphic 
 
 The overview page uses `src/assets/profile-hero.jpg` and `src/assets/profile-bio.jpg`; replacing those files updates both portrait slots because Vite bundles them with the application. Technical-frame fallbacks remain available if an image cannot load. Technical builds are grouped into Web and Embedded categories, defaulting missing categories to `web`, and the admin build editor includes a category selector.
 
+The `/admin` Documents tab accepts CV and graphics PDF uploads. Large PDFs are uploaded directly to Supabase Storage through a short-lived signed URL, while document metadata is stored in the `documents` table. The public document buttons use the uploaded URLs and fall back to the PDFs in `public/documents/` until replacements are published.
+
 Writing navigation uses `WRITING_LAUNCH_AT` and `WRITING_NEW_UNTIL` in `src/data/portfolioData.js`: it is disabled before launch, displays a `NEW` badge for the first month after launch, then remains enabled without a badge. Update those ISO date values if the launch schedule changes. The experience ledger is intentionally empty until verified roles are added to `EXPERIENCE_ENTRIES`.
 
 See [`../backend/README.md`](../backend/README.md) for Supabase schema setup, Storage configuration, backend environment values, seeding, and local development commands.

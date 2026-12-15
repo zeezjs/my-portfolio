@@ -52,6 +52,7 @@ async function request(path, options = {}, authenticated = false) {
 
 export const api = {
   getPortfolio: () => request('/api/portfolio'),
+  getDocuments: () => request('/api/documents'),
   submitInquiry: (payload) =>
     request('/api/inquiries', { method: 'POST', body: JSON.stringify(payload) }),
   login: async (email, password) => {
@@ -85,6 +86,47 @@ export const api = {
     const body = new FormData();
     body.append('file', compressedFile);
     return request('/api/admin/upload', { method: 'POST', body }, true);
+  },
+  uploadDocument: async ({ kind, title, file }) => {
+    if (file.type !== 'application/pdf') {
+      throw new Error('Only PDF documents are supported.');
+    }
+    if (file.size > 25 * 1024 * 1024) {
+      throw new Error('PDF documents must be 25 MB or smaller.');
+    }
+    const upload = await request(
+      '/api/admin/documents/upload-url',
+      {
+        method: 'POST',
+        body: JSON.stringify({ kind, fileName: file.name, fileType: file.type }),
+      },
+      true,
+    );
+    const uploadResponse = await fetch(upload.signedUrl, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': file.type,
+        'x-upsert': 'true',
+      },
+      body: file,
+    });
+    if (!uploadResponse.ok) {
+      throw new Error(`Document upload failed (${uploadResponse.status}).`);
+    }
+    return request(
+      '/api/admin/documents',
+      {
+        method: 'PUT',
+        body: JSON.stringify({
+          kind,
+          title,
+          fileName: file.name,
+          url: upload.publicUrl,
+          storagePath: upload.path,
+        }),
+      },
+      true,
+    );
   },
   githubTech: (repoUrl) =>
     request(

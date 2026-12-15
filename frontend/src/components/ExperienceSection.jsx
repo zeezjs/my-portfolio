@@ -17,8 +17,7 @@ export function ExperienceSection() {
         </p>
       </div>
 
-      {EXPERIENCE_ENTRIES.length > 0 ? (
-        <div className="border-t hairline-border">
+      <div className="border-t hairline-border">
           {EXPERIENCE_ENTRIES.map((entry, index) => (
             <article
               key={entry.id}
@@ -43,18 +42,7 @@ export function ExperienceSection() {
               </ul>
             </article>
           ))}
-        </div>
-      ) : (
-        <div className="p-6 border hairline-border bg-[#202529]/60">
-          <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#A3A8AC]">
-            EXPERIENCE ENTRIES / TO BE ADDED
-          </p>
-          <p className="mt-2 text-[14px] text-[#A3A8AC]">
-            Add verified roles and impact points to the EXPERIENCE_ENTRIES list in
-            portfolioData.js when ready.
-          </p>
-        </div>
-      )}
+      </div>
     </section>
   );
 }
